@@ -33,4 +33,9 @@ if (is_post()) {
     $error = 'Username atau password salah.';
 }
 
-render('login', ['error' => $error, 'username' => $username], 'none');
+render('index', [
+    'PAGE_TITLE' => e('Masuk · ' . STORE_NAME),
+    'CSRF_FIELD' => csrf_field(),
+    'USERNAME' => e($username),
+    'ERROR_BLOCK' => $error !== '' ? '<p class="form-error">' . e($error) . '</p>' : '',
+], 'none');

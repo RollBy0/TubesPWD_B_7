@@ -174,18 +174,180 @@ $detailSale = get('detail') !== '' ? load_sale(get('detail')) : null;
 $receiptSale = ($canCreate && get('struk') !== '') ? load_sale(get('struk')) : null;
 $posOpen = $canCreate && get('baru') === '1';
 
+$produk = $canCreate ? db_all('SELECT ProdukID, NamaProduk, Harga, Stok FROM tb_produk ORDER BY NamaProduk') : [];
+$pelanggan = $canCreate ? db_all('SELECT PelangganID, NamaPelanggan, NomorTelepon FROM tb_pelanggan ORDER BY NamaPelanggan') : [];
+
+$listUrl = url('transaksi.php', ['q' => $q, 'status' => $filter === 'Semua' ? '' : $filter]);
+$actions = $canCreate ? '<button type="button" class="btn primary" data-modal-open="pos-modal">' . icon('cart', 17) . ' Transaksi Baru</button>' : '';
+
+$segmentsHtml = '';
+foreach (['Semua', 'Ongoing', 'Complete', 'Cancelled'] as $status) {
+    $selected = $filter === $status ? 'selected' : '';
+    $href = e(url('transaksi.php', ['q' => $q, 'status' => $status === 'Semua' ? '' : $status]));
+    $segmentsHtml .= '<a class="' . $selected . '" href="' . $href . '">' . $status . ' <span>' . $counts[$status] . '</span></a>';
+}
+
+$salesRowsHtml = '';
+foreach ($sales as $sale) {
+    $rowActions = '<a class="icon-action" href="' . e(url('transaksi.php', ['q' => $q, 'status' => $filter === 'Semua' ? '' : $filter, 'detail' => $sale['PenjualanID']])) . '" aria-label="Detail ' . e($sale['PenjualanID']) . '">' . icon('eye', 16) . '</a>';
+    if ($canCreate) {
+        if ($sale['Status'] === 'Cancelled') {
+            $rowActions .= '<button type="button" class="icon-action" disabled="disabled" aria-label="Cetak struk">' . icon('print', 16) . '</button>';
+        } else {
+            $rowActions .= '<a class="icon-action" href="' . e(url('transaksi.php', ['struk' => $sale['PenjualanID']])) . '" aria-label="Cetak struk ' . e($sale['PenjualanID']) . '">' . icon('print', 16) . '</a>';
+        }
+    }
+    $salesRowsHtml .= '<tr>'
+        . '<td><strong>' . e($sale['PenjualanID']) . '</strong></td>'
+        . '<td>' . e(tanggal($sale['TanggalPenjualan'])) . '</td>'
+        . '<td>' . e(nama_pelanggan((int) $sale['PelangganID'], $sale['NamaPelanggan'])) . '</td>'
+        . '<td>' . e($sale['NamaUser'] ?? 'User #' . $sale['UserID']) . '</td>'
+        . '<td class="align-right"><strong>' . rupiah($sale['TotalHarga']) . '</strong></td>'
+        . '<td>' . status_badge($sale['Status']) . '</td>'
+        . '<td><div class="row-actions">' . $rowActions . '</div></td>'
+        . '</tr>';
+}
+if (!$sales) {
+    $salesRowsHtml = empty_row(7);
+}
+
+$detailModalHtml = '';
+if ($detailSale) {
+    $locked = $detailSale['Status'] === 'Cancelled';
+    $jumlahItem = array_sum(array_map(fn ($item) => (int) $item['JumlahProduk'], $detailSale['items']));
+    $itemRows = '';
+    foreach ($detailSale['items'] as $item) {
+        $itemRows .= '<tr>'
+            . '<td>' . e($item['NamaProduk']) . '</td>'
+            . '<td class="align-right">' . rupiah($item['SubTotal'] / max(1, (int) $item['JumlahProduk'])) . '</td>'
+            . '<td class="align-right">' . (int) $item['JumlahProduk'] . '</td>'
+            . '<td class="align-right"><strong>' . rupiah($item['SubTotal']) . '</strong></td>'
+            . '</tr>';
+    }
+    $warnHtml = ($canUpdate && !$locked)
+        ? '<p class="inline-warning is-hidden" id="void-warning">' . icon('alert', 16) . ' Status Cancelled bersifat final. Stok setiap produk pada transaksi ini akan dikembalikan.</p>'
+        : '';
+    $lockNoteHtml = $locked
+        ? '<p class="inline-note">' . icon('lock', 15) . ' Transaksi telah dibatalkan dan tidak dapat diubah lagi.</p>'
+        : '';
+
+    $footHtml = '';
+    if ($canUpdate) {
+        $footHtml = '<div class="modal-foot"><div class="status-editor"><label><span>Ubah status</span>'
+            . '<select name="status" id="status-select" data-current="' . e($detailSale['Status']) . '"' . attr_if($locked, 'disabled') . '>'
+            . '<option value="Ongoing"' . attr_if($detailSale['Status'] === 'Ongoing', 'selected') . '>Ongoing</option>'
+            . '<option value="Complete"' . attr_if($detailSale['Status'] === 'Complete', 'selected') . '>Complete</option>'
+            . '<option value="Cancelled"' . attr_if($detailSale['Status'] === 'Cancelled', 'selected') . '>Cancelled (void / retur)</option>'
+            . '</select></label>'
+            . '<button type="submit" class="btn primary" id="status-submit" disabled="disabled">Simpan Status</button>'
+            . '</div></div>';
+    } elseif ($canCreate) {
+        $printBtn = $locked
+            ? '<button type="button" class="btn primary" disabled="disabled">' . icon('print', 17) . ' Cetak Struk</button>'
+            : '<a class="btn primary" href="' . e(url('transaksi.php', ['struk' => $detailSale['PenjualanID']])) . '">' . icon('print', 17) . ' Cetak Struk</a>';
+        $footHtml = '<div class="modal-foot">' . $printBtn . '</div>';
+    }
+
+    $detailModalHtml = '<div class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="detail-title" data-close-href="' . e($listUrl) . '">'
+        . '<a class="modal-backdrop" href="' . e($listUrl) . '" aria-label="Tutup"></a>'
+        . '<form class="modal wide" method="post" action="transaksi.php">'
+        . csrf_field()
+        . '<input type="hidden" name="aksi" value="status" />'
+        . '<input type="hidden" name="id" value="' . e($detailSale['PenjualanID']) . '" />'
+        . '<div class="modal-head"><div><h2 id="detail-title">Detail ' . e($detailSale['PenjualanID']) . '</h2>'
+        . '<p>' . e(tanggal($detailSale['TanggalPenjualan'])) . ' · Kasir ' . e($detailSale['NamaUser'] ?? 'User #' . $detailSale['UserID']) . '</p></div>'
+        . '<a class="icon-button" href="' . e($listUrl) . '" aria-label="Tutup">' . icon('close', 18) . '</a></div>'
+        . '<div class="modal-body">'
+        . '<div class="info-grid">'
+        . '<div><small>Pelanggan</small><strong>' . e(nama_pelanggan((int) $detailSale['PelangganID'], $detailSale['NamaPelanggan'])) . '</strong></div>'
+        . '<div><small>Jumlah item</small><strong>' . $jumlahItem . ' barang</strong></div>'
+        . '<div><small>Status</small>' . status_badge($detailSale['Status']) . '</div>'
+        . '</div>'
+        . '<div class="table-wrap bordered"><table class="compact">'
+        . '<thead><tr><th>Produk</th><th class="align-right">Harga</th><th class="align-right">Jumlah</th><th class="align-right">Subtotal</th></tr></thead>'
+        . '<tbody>' . $itemRows . '</tbody>'
+        . '<tfoot><tr><td colspan="3">Total Harga</td><td class="align-right">' . rupiah($detailSale['TotalHarga']) . '</td></tr></tfoot>'
+        . '</table></div>'
+        . $warnHtml . $lockNoteHtml
+        . '</div>'
+        . $footHtml
+        . '</form></div>';
+}
+
+$receiptModalHtml = '';
+if ($receiptSale) {
+    $receiptItems = '';
+    foreach ($receiptSale['items'] as $item) {
+        $receiptItems .= '<div><span>' . e($item['NamaProduk']) . '</span>'
+            . '<span class="receipt-line"><small>' . (int) $item['JumlahProduk'] . ' x ' . rupiah($item['SubTotal'] / max(1, (int) $item['JumlahProduk'])) . '</small><b>' . rupiah($item['SubTotal']) . '</b></span></div>';
+    }
+    $receiptModalHtml = '<div class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="struk-title" data-close-href="transaksi.php">'
+        . '<a class="modal-backdrop" href="transaksi.php" aria-label="Tutup"></a>'
+        . '<div class="modal">'
+        . '<div class="modal-head"><div><h2 id="struk-title">Struk Pembayaran</h2><p>Pratinjau struk sebelum dicetak.</p></div>'
+        . '<a class="icon-button" href="transaksi.php" aria-label="Tutup">' . icon('close', 18) . '</a></div>'
+        . '<div class="modal-body"><div class="receipt print-area">'
+        . '<div class="receipt-head"><strong>' . e(STORE_NAME) . '</strong><span>Minimarket</span></div>'
+        . '<div class="receipt-meta">'
+        . '<span>No</span><span>' . e($receiptSale['PenjualanID']) . '</span>'
+        . '<span>Tanggal</span><span>' . e(tanggal($receiptSale['TanggalPenjualan'])) . '</span>'
+        . '<span>Kasir</span><span>' . e($receiptSale['NamaUser'] ?? '-') . '</span>'
+        . '<span>Pelanggan</span><span>' . e(nama_pelanggan((int) $receiptSale['PelangganID'], $receiptSale['NamaPelanggan'])) . '</span>'
+        . '</div>'
+        . '<div class="receipt-items">' . $receiptItems . '</div>'
+        . '<div class="receipt-total"><span>TOTAL</span><strong>' . rupiah($receiptSale['TotalHarga']) . '</strong></div>'
+        . '<p class="receipt-foot">Terima kasih telah berbelanja</p>'
+        . '</div></div>'
+        . '<div class="modal-foot"><a class="btn ghost" href="transaksi.php">Tutup</a><button type="button" class="btn primary" data-print="">' . icon('print', 17) . ' Cetak</button></div>'
+        . '</div></div>';
+}
+
+$posModalHtml = '';
+if ($canCreate) {
+    $pelangganOpts = '<option value="' . UMUM_ID . '">Pelanggan Umum (non-member)</option>';
+    foreach ($pelanggan as $member) {
+        $pelangganOpts .= '<option value="' . (int) $member['PelangganID'] . '">' . e($member['NamaPelanggan']) . ' · ' . e($member['NomorTelepon']) . '</option>';
+    }
+    $produkOpts = '';
+    foreach ($produk as $item) {
+        $produkOpts .= '<option value="' . (int) $item['ProdukID'] . '" data-nama="' . e($item['NamaProduk']) . '" data-harga="' . (float) $item['Harga'] . '" data-stok="' . (int) $item['Stok'] . '"' . attr_if((int) $item['Stok'] <= 0, 'disabled') . '>'
+            . e($item['NamaProduk']) . ' — ' . rupiah($item['Harga']) . ' (stok ' . (int) $item['Stok'] . ')</option>';
+    }
+    $posModalHtml = '<div class="modal-layer' . ($posOpen ? '' : ' is-hidden') . '" id="pos-modal" role="dialog" aria-modal="true" aria-labelledby="pos-title">'
+        . '<button type="button" class="modal-backdrop" data-modal-close="" aria-label="Tutup"></button>'
+        . '<form class="modal wide" method="post" action="transaksi.php" id="pos-form">'
+        . csrf_field()
+        . '<input type="hidden" name="aksi" value="simpan" />'
+        . '<div class="modal-head"><div><h2 id="pos-title">Transaksi Baru</h2><p>Catat penjualan, lalu cetak struk untuk pelanggan.</p></div>'
+        . '<button type="button" class="icon-button" data-modal-close="" aria-label="Tutup">' . icon('close', 18) . '</button></div>'
+        . '<div class="modal-body">'
+        . '<div class="form-grid"><div class="span-2"><label class="field"><span>Pelanggan</span><select name="pelanggan_id">' . $pelangganOpts . '</select></label></div></div>'
+        . '<div class="pos-add">'
+        . '<label class="field"><span>Produk</span><select id="pos-product">' . $produkOpts . '</select></label>'
+        . '<label class="field"><span>Jumlah</span><input type="text" id="pos-qty" value="1" /></label>'
+        . '<button type="button" class="btn secondary" id="pos-add">' . icon('plus', 16) . ' Tambah</button>'
+        . '</div>'
+        . '<div class="table-wrap bordered"><table class="compact">'
+        . '<thead><tr><th>Produk</th><th class="align-right">Harga</th><th class="align-center">Jumlah</th><th class="align-right">Subtotal</th><th></th></tr></thead>'
+        . '<tbody id="pos-lines">' . empty_row(5, 'Belum ada produk di keranjang.') . '</tbody>'
+        . '</table></div>'
+        . '<p class="form-error is-hidden" id="pos-error"></p>'
+        . '</div>'
+        . '<div class="modal-foot"><div class="pos-total"><small>Total bayar</small><strong id="pos-total">Rp0</strong></div>'
+        . '<button type="button" class="btn ghost" data-modal-close="">Batal</button>'
+        . '<button type="submit" class="btn primary" id="pos-submit" disabled="disabled">Simpan &amp; Cetak Struk</button></div>'
+        . '</form></div>';
+}
+
 render('transaksi', [
     'user' => $user,
     'activeModule' => 'transaksi',
-    'canCreate' => $canCreate,
-    'canUpdate' => $canUpdate,
-    'q' => $q,
-    'filter' => $filter,
-    'counts' => $counts,
-    'sales' => $sales,
-    'detailSale' => $detailSale,
-    'receiptSale' => $receiptSale,
-    'posOpen' => $posOpen,
-    'produk' => $canCreate ? db_all('SELECT ProdukID, NamaProduk, Harga, Stok FROM tb_produk ORDER BY NamaProduk') : [],
-    'pelanggan' => $canCreate ? db_all('SELECT PelangganID, NamaPelanggan, NomorTelepon FROM tb_pelanggan ORDER BY NamaPelanggan') : [],
+    'PAGE_HEADER' => page_header('Transaksi', 'Data penjualan dari tb_penjualan beserta detail barangnya.', $actions),
+    'PERMISSION_BAR' => permission_bar(ACCESS[$role]['transaksi'], $role === 'Admin' ? 'Update khusus menyetujui void atau retur (status Cancelled).' : 'Create terbatas untuk mencatat penjualan dan mencetak struk.'),
+    'SEARCH_FORM' => search_form($q, 'Cari ID transaksi atau pelanggan...', ['status' => $filter === 'Semua' ? '' : $filter]),
+    'STATUS_SEGMENTS' => $segmentsHtml,
+    'SALES_ROWS' => $salesRowsHtml,
+    'DETAIL_MODAL' => $detailModalHtml,
+    'RECEIPT_MODAL' => $receiptModalHtml,
+    'POS_MODAL' => $posModalHtml,
 ]);

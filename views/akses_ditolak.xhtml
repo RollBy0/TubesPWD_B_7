@@ -1,6 +1,31 @@
-<div class="card denied">
-  <span><?= icon('lock', 26) ?></span>
-  <h2>Akses ditolak</h2>
-  <p>Role <?= e($user['role']) ?> tidak memiliki izin membuka modul <?= e(MODULES[$activeModule]['label'] ?? $activeModule) ?>.</p>
-  <a class="btn primary" href="dashboard.php">Kembali ke Dashboard</a>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" type="text/css" href="css/style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="backdrop is-hidden" data-sidebar-close=""></div>
+  {{APP_SIDEBAR}}
+  <main class="main">
+    {{APP_HEADER}}
+    <div class="content">
+      <div class="card denied">
+        <span>{{LOCK_ICON}}</span>
+        <h2>Akses ditolak</h2>
+        <p>Role {{ROLE}} tidak memiliki izin membuka modul {{MODULE_LABEL}}.</p>
+        <a class="btn primary" href="dashboard.php">Kembali ke Dashboard</a>
+      </div>
+    </div>
+  </main>
 </div>
+{{TOAST}}
+{{CONFIRM_MODAL}}
+<script type="text/javascript" src="js/app.js"></script>
+</body>
+</html>
