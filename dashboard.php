@@ -1,6 +1,6 @@
 <?php
 /** Dashboard: ringkasan aktivitas toko hari ini. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 $user = require_login();
 require_access($user, 'dashboard');

@@ -1,6 +1,6 @@
 <?php
 /** Produk: katalog, harga, dan stok (CRUD Admin, baca saja untuk Petugas). */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 $user = require_login();
 require_access($user, 'produk');

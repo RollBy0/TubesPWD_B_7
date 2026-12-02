@@ -1,6 +1,6 @@
 <?php
 /** Member: data tb_pelanggan. Petugas boleh mendaftarkan & mengubah alamat/telepon saja. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 $user = require_login();
 require_access($user, 'pelanggan');

@@ -1,6 +1,6 @@
 <?php
 /** Halaman login. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 if (current_user() !== null) {
     redirect('dashboard.php');

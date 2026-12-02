@@ -1,6 +1,6 @@
 <?php
 /** Laporan: rekap pendapatan dan penjualan per periode (baca saja). */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 $user = require_login();
 require_access($user, 'laporan');

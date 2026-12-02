@@ -1,6 +1,6 @@
 <?php
 /** Data Petugas: kelola akun tb_user (khusus Admin). */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 $user = require_login();
 require_access($user, 'petugas');
