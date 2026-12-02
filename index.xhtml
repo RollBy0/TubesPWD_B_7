@@ -1,0 +1,31 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{TITLE}}</title>
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+    <link rel="stylesheet" type="text/css" href="{{CSS_URL}}" />
+</head>
+<body>
+<div class="login-page">
+    <form class="login-form" method="post" action="index.php">
+        {{CSRF_FIELD}}
+    <h2>Masuk</h2>
+    <label class="field">
+    <span>Username</span>
+    <input type="text" name="username" value="{{USERNAME}}" autocomplete="username" autofocus="autofocus" required="required" />
+    </label>
+    <label class="field">
+    <span>Password</span>
+    <input type="password" name="password" autocomplete="current-password" required="required" />
+    </label>
+    {{ERROR_HTML}}
+    <button type="submit" class="btn primary block">Masuk</button>
+</form>
+</div>
+{{TOAST_HTML}}
+<script type="text/javascript" src="{{JS_URL}}"></script>
+</body>
+</html>
