@@ -54,7 +54,7 @@ function foto_url(array $row): ?string
 /** URL aset CSS/JS dengan versi dari waktu ubah file, agar browser tidak memakai salinan lama dari cache. */
 function asset(string $path): string
 {
-    $file = __DIR__ . '/../' . $path;
+    $file = __DIR__ . '/' . $path;
     return e(is_file($file) ? $path . '?v=' . filemtime($file) : $path);
 }
 

@@ -8,14 +8,14 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 session_start();
 
-require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/komponen.php';
 
 const STORE_NAME = 'KasirJayaJayaAtma';
 const STORE_TAGLINE = 'KasirNo1seIndonesia';
 const LOW_STOCK = 10;   // batas stok menipis
 const UMUM_ID = 0;      // PelangganID 0 = pembeli non-member
-const VIEW_DIR = __DIR__ . '/..';
+const VIEW_DIR = __DIR__;
 
 const CRUD = ['create', 'read', 'update', 'delete'];
 
@@ -292,7 +292,7 @@ function render(string $view, array $vars = [], string $layout = 'app', array $l
     $flash = take_flash();
     $toastHtml = '';
     if ($flash !== null) {
-        $toastHtml = extract_body(render_template(__DIR__ . '/partials/toast.xhtml', [
+        $toastHtml = extract_body(render_template(__DIR__ . '/toast.xhtml', [
             'TOAST_CLASS'   => $flash['type'] === 'error' ? ' error' : '',
             'TOAST_ICON'    => icon($flash['type'] === 'error' ? 'alert' : 'shield', 16),
             'TOAST_MESSAGE' => e($flash['message']),
@@ -325,7 +325,7 @@ function render(string $view, array $vars = [], string $layout = 'app', array $l
             'CSS_URL' => asset('css/style.css'),
         ]));
 
-        echo render_template(__DIR__ . '/partials/layout.xhtml', [
+        echo render_template(__DIR__ . '/layout.xhtml', [
             'TITLE'          => e($pageTitle . ' · ' . STORE_NAME),
             'CSS_URL'        => asset('css/style.css'),
             'STORE_NAME'     => e(STORE_NAME),

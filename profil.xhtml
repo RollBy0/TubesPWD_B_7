@@ -1,37 +1,35 @@
-<?php
-$role = $user['role'];
-$foto = foto_url($user);
-$stats = ['jumlah' => $transactionCount, 'pendapatan' => $revenue];
-$roleLabel = $role === 'Admin' ? 'Administrator' : 'Petugas Kasir';
-$inisial = e(initials($user['NamaUser']));
-$infoRows = [
-    ['icon' => 'users',  'tone' => 'cyan',   'label' => 'Nama User', 'value' => $user['NamaUser']],
-    ['icon' => 'edit',   'tone' => 'green',  'label' => 'Username',  'value' => '@' . $user['username']],
-    ['icon' => 'receipt', 'tone' => 'red',   'label' => 'UserID',    'value' => '#' . $user['UserID']],
-    ['icon' => 'shield', 'tone' => 'orange', 'label' => 'Role',      'value' => $role . ' · ' . $roleLabel],
-];
-echo page_header('Profil Saya', 'Lihat akun dan kelola foto profil Anda.');
-?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" type="text/css" href="{{CSS_URL}}" />
+</head>
+<body>
+{{PAGE_HEADER}}
 
 <div class="profile-page">
   <section class="card profile-hero">
     <div class="profile-cover">
-      <img class="profile-cover-mark" src="assets/img/logo-segitiga.svg" alt="" />
+      <img class="profile-cover-mark" src="images/logo-segitiga.svg" alt="" />
     </div>
     <div class="profile-identity">
       <div class="profile-avatar">
-        <?php if ($foto): ?><img src="<?= e($foto) ?>" alt="Foto profil <?= e($user['NamaUser']) ?>" /><?php else: ?><?= $inisial ?><?php endif; ?>
+        {{HERO_AVATAR}}
       </div>
       <div class="profile-name">
-        <h2><?= e($user['NamaUser']) ?></h2>
-        <p>@<?= e($user['username']) ?> · <?= e($roleLabel) ?></p>
+        <h2>{{USER_NAME}}</h2>
+        <p>@{{USER_USERNAME}} · {{ROLE_LABEL}}</p>
       </div>
-      <span class="nav-role <?= e(strtolower($role)) ?>"><?= e(strtoupper($role)) ?></span>
+      <span class="nav-role {{ROLE_LOWER}}">{{ROLE_UPPER}}</span>
     </div>
     <div class="profile-stats">
-      <div><small>Transaksi dicatat</small><strong><?= (int) $stats['jumlah'] ?></strong></div>
-      <div><small>Pendapatan (Complete)</small><strong><?= rupiah($stats['pendapatan']) ?></strong></div>
-      <div><small>Hak akses</small><strong><?= (int) $moduleCount ?> modul</strong></div>
+      <div><small>Transaksi dicatat</small><strong>{{TRANSACTION_COUNT}}</strong></div>
+      <div><small>Pendapatan (Complete)</small><strong>{{REVENUE}}</strong></div>
+      <div><small>Hak akses</small><strong>{{MODULE_COUNT}} modul</strong></div>
     </div>
   </section>
 
@@ -41,15 +39,7 @@ echo page_header('Profil Saya', 'Lihat akun dan kelola foto profil Anda.');
         <div><h2>Informasi Akun</h2><p>Data akun dari tb_user. Hubungi Admin untuk mengubahnya.</p></div>
       </div>
       <dl class="info-list">
-        <?php foreach ($infoRows as $row): ?>
-          <div class="info-row">
-            <span class="info-icon <?= $row['tone'] ?>"><?= icon($row['icon'], 18) ?></span>
-            <div>
-              <dt><?= e($row['label']) ?></dt>
-              <dd><?= e($row['value']) ?></dd>
-            </div>
-          </div>
-        <?php endforeach; ?>
+        {{INFO_ROWS}}
       </dl>
     </article>
 
@@ -59,37 +49,32 @@ echo page_header('Profil Saya', 'Lihat akun dan kelola foto profil Anda.');
       </div>
 
       <form method="post" action="profil.php" enctype="multipart/form-data" id="photo-form">
-        <?= csrf_field() ?>
+        {{CSRF_FIELD}}
         <input type="hidden" name="aksi" value="upload_foto" />
-        <input type="hidden" name="MAX_FILE_SIZE" value="<?= 2 * 1024 * 1024 ?>" />
+        <input type="hidden" name="MAX_FILE_SIZE" value="{{MAX_FILE_SIZE}}" />
 
         <label class="photo-drop" id="photo-drop">
-          <span class="photo-preview" id="photo-preview" data-initials="<?= $inisial ?>">
-            <?php if ($foto): ?><img src="<?= e($foto) ?>" alt="" /><?php else: ?><?= $inisial ?><?php endif; ?>
+          <span class="photo-preview" id="photo-preview" data-initials="{{INISIAL}}">
+            {{PREVIEW_AVATAR}}
           </span>
           <span class="photo-drop-text"><strong>Seret foto ke sini</strong> atau klik untuk memilih</span>
-          <span class="btn outline small"><?= icon('plus', 15) ?> Pilih Foto</span>
+          <span class="btn outline small">{{PLUS_ICON}} Pilih Foto</span>
           <span class="file-name" id="photo-name">Belum ada file dipilih</span>
-          <input class="file-input" type="file" name="foto" id="photo-input" accept="image/jpeg,image/png,image/webp" data-max="<?= 2 * 1024 * 1024 ?>" />
+          <input class="file-input" type="file" name="foto" id="photo-input" accept="image/jpeg,image/png,image/webp" data-max="{{MAX_FILE_SIZE}}" />
         </label>
 
-        <p class="photo-hint"><?= icon('alert', 14) ?> JPG, PNG, atau WebP. Maksimal 2 MB.</p>
-        <p class="form-error<?= $formError === '' ? ' is-hidden' : '' ?>" id="photo-error" role="alert"><?= e($formError) ?></p>
+        <p class="photo-hint">{{ALERT_ICON}} JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+        <p class="form-error{{ERROR_HIDDEN_CLASS}}" id="photo-error" role="alert">{{FORM_ERROR}}</p>
 
         <div class="photo-actions">
           <button type="submit" class="btn primary" id="photo-submit" disabled="disabled">Simpan Foto</button>
-          <?php if ($foto): ?>
-            <button type="submit" class="btn danger-ghost" form="photo-delete-form"><?= icon('trash', 16) ?> Hapus</button>
-          <?php endif; ?>
+          {{DELETE_PHOTO_BUTTON}}
         </div>
       </form>
 
-      <?php if ($foto): ?>
-        <form method="post" action="profil.php" id="photo-delete-form" data-confirm-title="Hapus foto profil?" data-confirm-message="Foto profil akan dihapus dan diganti dengan inisial nama Anda." data-confirm-label="Hapus Foto">
-          <?= csrf_field() ?>
-          <input type="hidden" name="aksi" value="hapus_foto" />
-        </form>
-      <?php endif; ?>
+      {{DELETE_PHOTO_FORM}}
     </article>
   </div>
 </div>
+</body>
+</html>

@@ -126,4 +126,55 @@ foreach (MODULES as $module => $details) {
     }
 }
 
-render('profil', compact('user', 'formError', 'transactionCount', 'revenue', 'moduleCount') + ['activeModule' => 'profil']);
+$role = $user['role'];
+$foto = foto_url($user);
+$roleLabel = $role === 'Admin' ? 'Administrator' : 'Petugas Kasir';
+$inisial = e(initials($user['NamaUser']));
+
+$infoRowsData = [
+    ['icon' => 'users',   'tone' => 'cyan',   'label' => 'Nama User', 'value' => $user['NamaUser']],
+    ['icon' => 'edit',    'tone' => 'green',  'label' => 'Username',  'value' => '@' . $user['username']],
+    ['icon' => 'receipt', 'tone' => 'red',    'label' => 'UserID',    'value' => '#' . $user['UserID']],
+    ['icon' => 'shield',  'tone' => 'orange', 'label' => 'Role',      'value' => $role . ' · ' . $roleLabel],
+];
+$infoRowsHtml = '';
+foreach ($infoRowsData as $row) {
+    $infoRowsHtml .= '<div class="info-row">'
+        . '<span class="info-icon ' . e($row['tone']) . '">' . icon($row['icon'], 18) . '</span>'
+        . '<div><dt>' . e($row['label']) . '</dt><dd>' . e($row['value']) . '</dd></div>'
+        . '</div>';
+}
+
+$heroAvatar = $foto ? '<img src="' . e($foto) . '" alt="Foto profil ' . e($user['NamaUser']) . '" />' : $inisial;
+$previewAvatar = $foto ? '<img src="' . e($foto) . '" alt="" />' : $inisial;
+$deletePhotoButton = $foto ? '<button type="submit" class="btn danger-ghost" form="photo-delete-form">' . icon('trash', 16) . ' Hapus</button>' : '';
+$deletePhotoForm = $foto
+    ? '<form method="post" action="profil.php" id="photo-delete-form" data-confirm-title="Hapus foto profil?" data-confirm-message="Foto profil akan dihapus dan diganti dengan inisial nama Anda." data-confirm-label="Hapus Foto">'
+        . csrf_field()
+        . '<input type="hidden" name="aksi" value="hapus_foto" />'
+        . '</form>'
+    : '';
+
+render('profil', [
+    'PAGE_HEADER'         => page_header('Profil Saya', 'Lihat akun dan kelola foto profil Anda.'),
+    'HERO_AVATAR'         => $heroAvatar,
+    'PREVIEW_AVATAR'      => $previewAvatar,
+    'USER_NAME'           => e($user['NamaUser']),
+    'USER_USERNAME'       => e($user['username']),
+    'ROLE_LABEL'          => e($roleLabel),
+    'ROLE_LOWER'          => e(strtolower($role)),
+    'ROLE_UPPER'          => e(strtoupper($role)),
+    'TRANSACTION_COUNT'   => (string) $transactionCount,
+    'REVENUE'             => rupiah($revenue),
+    'MODULE_COUNT'        => (string) $moduleCount,
+    'INFO_ROWS'           => $infoRowsHtml,
+    'CSRF_FIELD'          => csrf_field(),
+    'MAX_FILE_SIZE'       => (string) (2 * 1024 * 1024),
+    'INISIAL'             => $inisial,
+    'PLUS_ICON'           => icon('plus', 15),
+    'ALERT_ICON'          => icon('alert', 14),
+    'ERROR_HIDDEN_CLASS'  => $formError === '' ? ' is-hidden' : '',
+    'FORM_ERROR'          => e($formError),
+    'DELETE_PHOTO_BUTTON' => $deletePhotoButton,
+    'DELETE_PHOTO_FORM'   => $deletePhotoForm,
+], 'app', ['user' => $user, 'activeModule' => 'profil']);

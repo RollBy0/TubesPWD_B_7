@@ -34,8 +34,7 @@ if (is_post()) {
 }
 
 render('index', [
-    'PAGE_TITLE' => e('Masuk · ' . STORE_NAME),
     'CSRF_FIELD' => csrf_field(),
-    'USERNAME' => e($username),
-    'ERROR_BLOCK' => $error !== '' ? '<p class="form-error">' . e($error) . '</p>' : '',
-], 'none');
+    'USERNAME'   => e($username),
+    'ERROR_HTML' => $error !== '' ? '<p class="form-error">' . e($error) . '</p>' : '',
+], 'none', ['pageTitle' => 'Masuk']);
