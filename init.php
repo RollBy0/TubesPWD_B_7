@@ -282,6 +282,9 @@ function render_template(string $path, array $vars = []): string
     }
     $replace = [];
     foreach ($vars as $key => $val) {
+        if (is_array($val) || is_object($val)) {
+            continue;
+        }
         $replace['{{' . $key . '}}'] = (string) $val;
     }
     return strtr($html, $replace);
@@ -289,6 +292,9 @@ function render_template(string $path, array $vars = []): string
 
 function extract_body(string $xhtml): string
 {
+    if (preg_match('/<div class="content">(.*)<\/div>\s*<\/main>\s*<\/div>/is', $xhtml, $matches)) {
+        return trim($matches[1]);
+    }
     if (preg_match('/<body\b[^>]*>(.*)<\/body>/is', $xhtml, $matches)) {
         return trim($matches[1]);
     }
