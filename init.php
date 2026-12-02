@@ -209,12 +209,25 @@ function verify_csrf(): void
 
 /* ---------- Autentikasi & hak akses ---------- */
 
+function ensure_user_foto_column(): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+    if (db_value("SHOW COLUMNS FROM tb_user LIKE 'foto'") === null) {
+        db_exec('ALTER TABLE tb_user ADD COLUMN foto VARCHAR(255) NULL DEFAULT NULL AFTER role');
+    }
+}
+
 function current_user(): ?array
 {
     static $user = false;
     if ($user === false) {
         $user = null;
         if (isset($_SESSION['user_id'])) {
+            ensure_user_foto_column();
             $user = db_row('SELECT UserID, NamaUser, username, role, foto FROM tb_user WHERE UserID = ?', [$_SESSION['user_id']]);
             if ($user === null) {
                 unset($_SESSION['user_id']); // akun dihapus: keluar dari sesi
