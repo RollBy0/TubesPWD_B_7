@@ -1,0 +1,94 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" type="text/css" href="{{CSS_URL}}" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="backdrop is-hidden" data-sidebar-close=""></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="images/logo-segitiga.svg" alt="" />
+      <div class="brand-text"><strong>{{STORE_NAME}}</strong><small>{{STORE_TAGLINE}}</small></div>
+      <button type="button" class="close-sidebar" data-sidebar-close="" aria-label="Tutup menu">{{CLOSE_ICON}}</button>
+    </div>
+
+    <nav>
+      <p class="nav-label">MENU {{ROLE_UPPER}}</p>
+      {{NAV_ITEMS}}
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="profile-mini" href="profil.php" aria-label="Profil Saya">
+        {{USER_AVATAR}}
+        <div><strong>{{USER_NAME}}</strong><small>{{ROLE_LABEL}}</small></div>
+      </a>
+      <form method="post" action="logout.php">
+        {{CSRF_FIELD}}
+        <button type="submit" class="logout-button" aria-label="Keluar" title="Keluar">{{LOGOUT_ICON}}</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header>
+      <button type="button" class="menu-button" data-sidebar-open="" aria-label="Buka menu">{{MENU_ICON}}</button>
+      <div class="breadcrumb">
+        <span>{{STORE_NAME}}</span>
+        {{CHEVRON_ICON}}
+        <strong>{{PAGE_TITLE}}</strong>
+      </div>
+      <div class="header-actions">
+        <span class="nav-role {{ROLE_LOWER}}">{{ROLE_UPPER}}</span>
+        <a class="nav-profile" href="profil.php" aria-label="Profil Saya">
+          {{USER_AVATAR}}
+          <div><strong>{{USER_NAME}}</strong><small>@{{USER_USERNAME}}</small></div>
+        </a>
+        <form method="post" action="logout.php">
+          {{CSRF_FIELD}}
+          <button type="submit" class="nav-logout" aria-label="Keluar">
+            <span class="nav-logout-icon"><img src="images/logout.png" alt="" /></span>
+            <span class="nav-logout-label">Keluar</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <div class="content">
+      {{CONTENT}}
+    </div>
+  </main>
+</div>
+
+{{TOAST_HTML}}
+
+<!-- Dialog konfirmasi hapus, diisi oleh app.js dari atribut data-confirm-* pada form -->
+<div class="modal-layer is-hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <button type="button" class="modal-backdrop" data-modal-close="" aria-label="Tutup"></button>
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2 id="confirm-title">Konfirmasi</h2></div>
+      <button type="button" class="icon-button" data-modal-close="" aria-label="Tutup">{{CLOSE_ICON_SM}}</button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-body">
+        <span class="confirm-icon">{{ALERT_ICON}}</span>
+        <p id="confirm-message"></p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn ghost" data-modal-close="">Batal</button>
+      <button type="button" class="btn danger" id="confirm-ok">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript" src="{{JS_URL}}"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 <?php
 /** Keluar dari sesi. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 if (is_post()) {
     verify_csrf();

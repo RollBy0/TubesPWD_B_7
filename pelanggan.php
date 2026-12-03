@@ -1,6 +1,6 @@
 <?php
 /** Member: data tb_pelanggan. Petugas boleh mendaftarkan & mengubah alamat/telepon saja. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 $user = require_login();
 require_access($user, 'pelanggan');
@@ -93,4 +93,77 @@ $pelanggan = db_all(
 );
 $total = (int) db_value('SELECT COUNT(*) FROM tb_pelanggan');
 
-render('pelanggan', compact('user', 'canCreate', 'canUpdate', 'canDelete', 'editable', 'q', 'backUrl', 'form', 'formOpen', 'formError', 'pelanggan', 'total') + ['activeModule' => 'pelanggan']);
+$editing = $form['PelangganID'] > 0;
+$namaLocked = $editing && !in_array('NamaPelanggan', $editable, true);
+$actions = $canCreate ? '<a class="btn primary" href="' . e(url('pelanggan.php', ['q' => $q, 'baru' => '1'])) . '">' . icon('plus', 17) . ' Daftarkan Member</a>' : '';
+
+$rowsHtml = '';
+foreach ($pelanggan as $member) {
+    $count = (int) $member['jumlah_transaksi'];
+    $rowActions = '';
+    if ($canUpdate) {
+        $rowActions .= '<a class="icon-action" href="' . e(url('pelanggan.php', ['q' => $q, 'edit' => $member['PelangganID']])) . '" aria-label="Ubah ' . e($member['NamaPelanggan']) . '">' . icon('edit', 16) . '</a>';
+    }
+    if ($canDelete) {
+        if ($count > 0) {
+            $rowActions .= '<button type="button" class="icon-action danger" disabled="disabled" title="Member memiliki riwayat transaksi">' . icon('trash', 16) . '</button>';
+        } else {
+            $rowActions .= '<form method="post" action="' . e($backUrl) . '" data-confirm-title="Hapus member?" data-confirm-message="Data member ' . e($member['NamaPelanggan']) . ' akan dihapus permanen." data-confirm-label="Hapus Member">'
+                . csrf_field()
+                . '<input type="hidden" name="aksi" value="hapus" />'
+                . '<input type="hidden" name="PelangganID" value="' . (int) $member['PelangganID'] . '" />'
+                . '<button type="submit" class="icon-action danger" aria-label="Hapus ' . e($member['NamaPelanggan']) . '">' . icon('trash', 16) . '</button>'
+                . '</form>';
+        }
+    }
+    $rowsHtml .= '<tr>'
+        . '<td class="muted">#' . (int) $member['PelangganID'] . '</td>'
+        . '<td><div class="person-cell"><span class="avatar small">' . e(initials($member['NamaPelanggan'])) . '</span><strong>' . e($member['NamaPelanggan']) . '</strong></div></td>'
+        . '<td class="wrap-cell">' . e($member['Alamat']) . '</td>'
+        . '<td>' . e($member['NomorTelepon']) . '</td>'
+        . '<td>' . $count . 'x</td>'
+        . '<td><div class="row-actions">' . $rowActions . '</div></td>'
+        . '</tr>';
+}
+if (!$pelanggan) {
+    $rowsHtml = empty_row(6);
+}
+
+$formModalHtml = '';
+if ($formOpen) {
+    $formModalHtml = '<div class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="form-title" data-close-href="' . e($backUrl) . '">'
+        . '<a class="modal-backdrop" href="' . e($backUrl) . '" aria-label="Tutup"></a>'
+        . '<form class="modal" method="post" action="' . e($backUrl) . '">'
+        . csrf_field()
+        . '<input type="hidden" name="aksi" value="simpan" />'
+        . '<input type="hidden" name="PelangganID" value="' . (int) $form['PelangganID'] . '" />'
+        . '<div class="modal-head"><div><h2 id="form-title">' . ($editing ? 'Ubah Data Member' : 'Daftarkan Member') . '</h2>'
+        . ($namaLocked ? '<p>Sebagai Petugas, Anda hanya dapat mengubah nomor telepon dan alamat.</p>' : '')
+        . '</div><a class="icon-button" href="' . e($backUrl) . '" aria-label="Tutup">' . icon('close', 18) . '</a></div>'
+        . '<div class="modal-body"><div class="form-grid">'
+        . '<label class="field"><span>Nama Pelanggan</span>'
+        . '<input type="text" name="NamaPelanggan" maxlength="25" value="' . e($form['NamaPelanggan']) . '"' . attr_if($namaLocked, 'disabled') . attr_if(!$editing, 'autofocus') . ' />'
+        . ($namaLocked ? '<small>Terkunci untuk role Petugas.</small>' : '')
+        . '</label>'
+        . '<label class="field"><span>Nomor Telepon</span>'
+        . '<input type="text" name="NomorTelepon" maxlength="15" value="' . e($form['NomorTelepon']) . '" />'
+        . '</label>'
+        . '<div class="span-2"><label class="field"><span>Alamat</span>'
+        . '<textarea name="Alamat" rows="3" cols="40">' . e($form['Alamat']) . '</textarea>'
+        . '</label></div></div>'
+        . ($formError !== '' ? '<p class="form-error">' . e($formError) . '</p>' : '')
+        . '</div>'
+        . '<div class="modal-foot"><a class="btn ghost" href="' . e($backUrl) . '">Batal</a><button type="submit" class="btn primary">Simpan</button></div>'
+        . '</form></div>';
+}
+
+render('pelanggan', [
+    'user' => $user,
+    'activeModule' => 'pelanggan',
+    'PAGE_HEADER' => page_header('Member', 'Data pelanggan yang terdaftar sebagai member toko.', $actions),
+    'PERMISSION_BAR' => permission_bar(ACCESS[$role]['pelanggan'], $role === 'Petugas' ? 'Update terbatas pada Nomor Telepon dan Alamat.' : ''),
+    'SEARCH_FORM' => search_form($q, 'Cari nama, telepon, atau alamat...'),
+    'TOTAL_MEMBER' => $total,
+    'PELANGGAN_ROWS' => $rowsHtml,
+    'FORM_MODAL' => $formModalHtml,
+]);

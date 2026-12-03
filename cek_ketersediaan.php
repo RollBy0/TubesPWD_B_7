@@ -1,6 +1,6 @@
 <?php
 /** Cek username saat Admin mengisi form akun. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 header('Content-Type: application/json; charset=utf-8');
 

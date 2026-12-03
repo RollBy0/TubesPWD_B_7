@@ -1,6 +1,6 @@
 <?php
 /** Halaman login. */
-require __DIR__ . '/includes/init.php';
+require __DIR__ . '/init.php';
 
 if (current_user() !== null) {
     redirect('dashboard.php');
@@ -33,4 +33,8 @@ if (is_post()) {
     $error = 'Username atau password salah.';
 }
 
-render('login', ['error' => $error, 'username' => $username], 'none');
+render('index', [
+    'CSRF_FIELD' => csrf_field(),
+    'USERNAME'   => e($username),
+    'ERROR_HTML' => $error !== '' ? '<p class="form-error">' . e($error) . '</p>' : '',
+], 'none', ['pageTitle' => 'Masuk']);

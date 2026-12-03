@@ -8,14 +8,14 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 session_start();
 
-require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/config/koneksi.php';
 require_once __DIR__ . '/komponen.php';
 
 const STORE_NAME = 'KasirJayaJayaAtma';
 const STORE_TAGLINE = 'KasirNo1seIndonesia';
 const LOW_STOCK = 10;   // batas stok menipis
 const UMUM_ID = 0;      // PelangganID 0 = pembeli non-member
-const VIEW_DIR = __DIR__ . '/../views';
+const VIEW_DIR = __DIR__;
 
 const CRUD = ['create', 'read', 'update', 'delete'];
 
@@ -209,12 +209,25 @@ function verify_csrf(): void
 
 /* ---------- Autentikasi & hak akses ---------- */
 
+function ensure_user_foto_column(): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+    if (db_value("SHOW COLUMNS FROM tb_user LIKE 'foto'") === null) {
+        db_exec('ALTER TABLE tb_user ADD COLUMN foto VARCHAR(255) NULL DEFAULT NULL AFTER role');
+    }
+}
+
 function current_user(): ?array
 {
     static $user = false;
     if ($user === false) {
         $user = null;
         if (isset($_SESSION['user_id'])) {
+            ensure_user_foto_column();
             $user = db_row('SELECT UserID, NamaUser, username, role, foto FROM tb_user WHERE UserID = ?', [$_SESSION['user_id']]);
             if ($user === null) {
                 unset($_SESSION['user_id']); // akun dihapus: keluar dari sesi
@@ -243,7 +256,12 @@ function require_access(array $user, string $module, string $action = 'read'): v
 {
     if (!can($user['role'], $module, $action)) {
         http_response_code(403);
-        render('akses_ditolak', ['user' => $user, 'activeModule' => $module]);
+        $label = MODULES[$module]['label'] ?? $module;
+        render('akses_ditolak', [
+            'LOCK_ICON' => icon('lock', 26),
+            'ROLE'      => e($user['role']),
+            'MODULE'    => e($label),
+        ], 'app', ['user' => $user, 'activeModule' => $module]);
         exit;
     }
 }
@@ -251,19 +269,113 @@ function require_access(array $user, string $module, string $action = 'read'): v
 /* ---------- View ---------- */
 
 /**
- * Tampilkan template views/{$view}.xhtml.
+ * Muat file template .xhtml murni dan ganti placeholder {{KEY}} dengan nilai dari $vars.
+ */
+function render_template(string $path, array $vars = []): string
+{
+    $html = file_get_contents($path);
+    if ($html === false) {
+        throw new RuntimeException('Template tidak ditemukan: ' . $path);
+    }
+    if (!$vars) {
+        return $html;
+    }
+    $replace = [];
+    foreach ($vars as $key => $val) {
+        if (is_array($val) || is_object($val)) {
+            continue;
+        }
+        $replace['{{' . $key . '}}'] = (string) $val;
+    }
+    return strtr($html, $replace);
+}
+
+function extract_body(string $xhtml): string
+{
+    if (preg_match('/<div class="content">(.*)<\/div>\s*<\/main>\s*<\/div>/is', $xhtml, $matches)) {
+        return trim($matches[1]);
+    }
+    if (preg_match('/<body\b[^>]*>(.*)<\/body>/is', $xhtml, $matches)) {
+        return trim($matches[1]);
+    }
+    return $xhtml;
+}
+
+/**
+ * Tampilkan template {$view}.xhtml murni dari root proyek.
  * $layout 'app' membungkus halaman dengan sidebar + navbar, 'none' untuk halaman mandiri (login).
  */
-function render(string $view, array $data = [], string $layout = 'app'): void
+function render(string $view, array $vars = [], string $layout = 'app', array $layoutVars = []): void
 {
     header('Content-Type: text/html; charset=utf-8');
     $flash = take_flash();
-    extract($data, EXTR_SKIP);
-    if ($layout === 'app') {
-        require VIEW_DIR . '/partials/layout_atas.xhtml';
-        require VIEW_DIR . '/' . $view . '.xhtml';
-        require VIEW_DIR . '/partials/layout_bawah.xhtml';
-    } else {
-        require VIEW_DIR . '/' . $view . '.xhtml';
+    $toastHtml = '';
+    if ($flash !== null) {
+        $toastHtml = extract_body(render_template(__DIR__ . '/toast.xhtml', [
+            'TOAST_CLASS'   => $flash['type'] === 'error' ? ' error' : '',
+            'TOAST_ICON'    => icon($flash['type'] === 'error' ? 'alert' : 'shield', 16),
+            'TOAST_MESSAGE' => e($flash['message']),
+        ]));
     }
+
+    if ($layout === 'app') {
+        $user = $layoutVars['user'] ?? $vars['user'];
+        $activeModule = (string) ($layoutVars['activeModule'] ?? $vars['activeModule'] ?? '');
+        $pageTitle = $activeModule === 'profil' ? 'Profil Saya' : (MODULES[$activeModule]['label'] ?? 'Kasir');
+        $role = $user['role'];
+        $ongoingCount = (int) db_value("SELECT COUNT(*) FROM tb_penjualan WHERE Status = 'Ongoing'");
+
+        $navItems = '';
+        foreach (MODULES as $key => $module) {
+            if (!can($role, $key, 'read')) {
+                continue;
+            }
+            $activeClass = $key === $activeModule ? ' active' : '';
+            $badge = ($key === 'transaksi' && $ongoingCount > 0) ? '<span class="nav-badge">' . $ongoingCount . '</span>' : '';
+            $navItems .= '<a class="nav-item' . $activeClass . '" href="' . e($module['file']) . '">'
+                . icon($module['icon'])
+                . '<span>' . e($module['label']) . '</span>'
+                . $badge
+                . '</a>';
+        }
+
+        $contentHtml = extract_body(render_template(VIEW_DIR . '/' . $view . '.xhtml', $vars + [
+            'TITLE'   => e($pageTitle . ' · ' . STORE_NAME),
+            'CSS_URL' => asset('css/style.css'),
+        ]));
+
+        echo render_template(__DIR__ . '/layout.xhtml', [
+            'TITLE'          => e($pageTitle . ' · ' . STORE_NAME),
+            'CSS_URL'        => asset('css/style.css'),
+            'STORE_NAME'     => e(STORE_NAME),
+            'STORE_TAGLINE'  => e(STORE_TAGLINE),
+            'CLOSE_ICON'     => icon('close'),
+            'CLOSE_ICON_SM'  => icon('close', 18),
+            'MENU_ICON'      => icon('menu'),
+            'CHEVRON_ICON'   => icon('chevron', 14),
+            'LOGOUT_ICON'    => icon('logout'),
+            'ALERT_ICON'     => icon('alert'),
+            'ROLE_UPPER'     => e(strtoupper($role)),
+            'ROLE_LOWER'     => e(strtolower($role)),
+            'ROLE_LABEL'     => $role === 'Admin' ? 'Administrator' : 'Petugas Kasir',
+            'USER_NAME'      => e($user['NamaUser']),
+            'USER_USERNAME'  => e($user['username']),
+            'USER_AVATAR'    => avatar_html($user),
+            'NAV_ITEMS'      => $navItems,
+            'CSRF_FIELD'     => csrf_field(),
+            'PAGE_TITLE'     => e($pageTitle),
+            'CONTENT'        => $contentHtml,
+            'TOAST_HTML'     => $toastHtml,
+            'JS_URL'         => asset('js/app.js'),
+        ]);
+        return;
+    }
+
+    $pageTitle = (string) ($layoutVars['pageTitle'] ?? 'Masuk');
+    echo render_template(VIEW_DIR . '/' . $view . '.xhtml', $vars + [
+        'TITLE'      => e($pageTitle . ' · ' . STORE_NAME),
+        'CSS_URL'    => asset('css/style.css'),
+        'TOAST_HTML' => $toastHtml,
+        'JS_URL'     => asset('js/app.js'),
+    ]);
 }

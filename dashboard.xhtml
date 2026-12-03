@@ -1,0 +1,85 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" type="text/css" href="css/style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="backdrop is-hidden" data-sidebar-close=""></div>
+  {{APP_SIDEBAR}}
+  <main class="main">
+    {{APP_HEADER}}
+    <div class="content">
+      <section class="page-heading">
+        <div>
+          <p>{{TANGGAL_PANJANG}}</p>
+          <h1>Selamat datang, {{NAMA_USER}}!</h1>
+          <span>Berikut ringkasan aktivitas toko hari ini.</span>
+        </div>
+        {{NEW_TX_BUTTON}}
+      </section>
+
+      <section class="dashboard-layout">
+        <div class="dashboard-column">
+          <article class="card chart-card">
+            <div class="card-head">
+              <div><h2>Ringkasan Pendapatan</h2><p>Transaksi berstatus Complete, 7 hari terakhir</p></div>
+              <a class="btn outline small" href="laporan.php">Lihat Laporan</a>
+            </div>
+            <div class="chart-summary">
+              <div><small>Total 7 hari</small><strong>{{WEEK_TOTAL}}</strong><small>{{WEEK_COUNT}} transaksi Complete</small></div>
+            </div>
+          </article>
+
+          <article class="card stock-card">
+            <div class="card-head">
+              <div><h2>Stok Menipis</h2><p>Stok &#8804; {{LOW_STOCK_LIMIT}} unit</p></div>
+            </div>
+            <div class="stock-list">
+              {{LOW_STOCK_LIST}}
+            </div>
+            <a class="text-button" href="produk.php">Lihat semua produk {{CHEVRON_ICON}}</a>
+          </article>
+
+          <article class="card transaction-card">
+            <div class="card-head padded">
+              <div><h2>Transaksi Terbaru</h2><p>5 transaksi terakhir</p></div>
+              <a class="btn outline small" href="transaksi.php">Lihat Semua</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID Penjualan</th><th>Pelanggan</th><th class="align-right">Total</th><th>Status</th></tr></thead>
+                <tbody>
+                  {{LATEST_ROWS}}
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card access-card">
+            <div class="card-head">
+              <div><h2>Hak Akses {{ROLE}}</h2><p>Berdasarkan role akun yang login</p></div>
+            </div>
+            <ul class="access-list">
+              {{ACCESS_LIST}}
+            </ul>
+          </article>
+        </div>
+
+        <aside class="dashboard-summary">
+          {{STAT_CARDS}}
+        </aside>
+      </section>
+    </div>
+  </main>
+</div>
+{{TOAST}}
+{{CONFIRM_MODAL}}
+<script type="text/javascript" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" type="text/css" href="css/style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="backdrop is-hidden" data-sidebar-close=""></div>
+  {{APP_SIDEBAR}}
+  <main class="main">
+    {{APP_HEADER}}
+    <div class="content">
+      {{PAGE_HEADER}}
+      {{PERMISSION_BAR}}
+
+      <section class="card filter-card">
+        <div class="segmented">
+          {{PRESET_LINKS}}
+        </div>
+        <form class="date-range" method="get" action="laporan.php">
+          {{CALENDAR_ICON}}
+          <input type="date" name="dari" value="{{FROM}}" max="{{TO}}" aria-label="Dari tanggal" data-autosubmit="" />
+          <span>s/d</span>
+          <input type="date" name="sampai" value="{{TO}}" min="{{FROM}}" aria-label="Sampai tanggal" data-autosubmit="" />
+        </form>
+      </section>
+
+      <section class="report-summary">
+        <div class="card summary-tile highlight"><small>Total Pendapatan</small><strong>{{COMPLETED_TOTAL}}</strong><span>{{COMPLETED_COUNT}} transaksi Complete</span></div>
+        <div class="card summary-tile"><small>Produk Terjual</small><strong>{{ITEMS_SOLD}}</strong><span>unit barang</span></div>
+        <div class="card summary-tile"><small>Rata-rata / Transaksi</small><strong>{{AVG_TOTAL}}</strong><span>nilai belanja</span></div>
+        <div class="card summary-tile"><small>Ongoing / Cancelled</small><strong>{{ONGOING_COUNT}} / {{CANCELLED_COUNT}}</strong><span>{{CANCELLED_TOTAL}} dibatalkan</span></div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card transaction-card">
+          <div class="card-head padded"><div><h2>Rekap Harian</h2><p>Hanya transaksi berstatus Complete</p></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th class="align-right">Jumlah Transaksi</th><th class="align-right">Pendapatan</th></tr></thead>
+              <tbody>
+                {{DAILY_ROWS}}
+              </tbody>
+              {{DAILY_FOOTER}}
+            </table>
+          </div>
+        </article>
+
+        <article class="card stock-card">
+          <div class="card-head"><div><h2>Produk Terlaris</h2><p>Berdasarkan jumlah unit terjual</p></div></div>
+          {{TOP_PRODUCTS}}
+        </article>
+      </section>
+    </div>
+  </main>
+</div>
+{{TOAST}}
+{{CONFIRM_MODAL}}
+<script type="text/javascript" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
+  <link rel="stylesheet" type="text/css" href="css/style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <div class="backdrop is-hidden" data-sidebar-close=""></div>
+  {{APP_SIDEBAR}}
+  <main class="main">
+    {{APP_HEADER}}
+    <div class="content">
+      {{PAGE_HEADER}}
+      {{PERMISSION_BAR}}
+
+      <section class="card">
+        <div class="toolbar">
+          {{SEARCH_FORM}}
+          <form method="get" action="produk.php">
+            <input type="hidden" name="q" value="{{SEARCH_Q}}" />
+            <label class="check-toggle">
+              {{LOW_ONLY_CHECKBOX}}
+              <span>Stok menipis saja</span>
+            </label>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Nama Produk</th><th class="align-right">Harga</th><th class="align-right">Stok</th><th>Status Stok</th>
+                {{ACTIONS_HEADER}}
+              </tr>
+            </thead>
+            <tbody>
+              {{PRODUK_ROWS}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {{FORM_MODAL}}
+    </div>
+  </main>
+</div>
+{{TOAST}}
+{{CONFIRM_MODAL}}
+<script type="text/javascript" src="js/app.js"></script>
+</body>
+</html>
