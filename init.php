@@ -1,8 +1,4 @@
 <?php
-/**
- * Bootstrap aplikasi: sesi, koneksi, hak akses, dan fungsi bantu.
- * Di-include oleh setiap halaman PHP.
- */
 declare(strict_types=1);
 
 date_default_timezone_set('Asia/Jakarta');
@@ -19,7 +15,7 @@ const VIEW_DIR = __DIR__;
 
 const CRUD = ['create', 'read', 'update', 'delete'];
 
-/** Matriks hak akses per role. Dicek di setiap halaman dan setiap aksi POST. */
+/** hak akses per role. Dicek di setiap halaman dan setiap aksi POST. */
 const ACCESS = [
     'Admin' => [
         'dashboard' => ['read'],

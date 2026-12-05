@@ -17,7 +17,6 @@ if (is_post()) {
     $row = db_row('SELECT UserID, password FROM tb_user WHERE username = ?', [$username]);
     $valid = $row !== null && password_verify($password, $row['password']);
 
-    // Kompatibilitas data lama: password tersimpan polos atau MD5 tetap bisa login sekali, lalu di-hash ulang.
     if (!$valid && $row !== null && $password !== '' && empty(password_get_info($row['password'])['algo'])) {
         $valid = hash_equals($row['password'], $password) || hash_equals($row['password'], md5($password));
     }
